@@ -1,20 +1,17 @@
+# 📘 Akuntansi Modern
 
-# 📘 Akuntansi Sederhana
-
-Aplikasi akuntansi berbasis web (multi-page) dengan penyimpanan **localStorage**.  
-Bisa langsung dipublish di **GitHub Pages**.
-
-## 🚀 Cara Deploy ke GitHub Pages
-1. Buat repository baru di GitHub, upload semua file ini.
-2. Masuk ke **Settings > Pages**.
-3. Pilih branch `main` dan folder `/ (root)`.
-4. Klik **Save**, lalu akses website kamu di:
-   ```
-   https://username.github.io/reponame
-   ```
+Website akuntansi sederhana dengan desain modern, multi-halaman, dan grafik interaktif.
 
 ## ✨ Fitur
-- Input transaksi (double-entry).
-- Ringkasan dashboard (pendapatan, beban, laba).
-- Trial balance + laporan laba rugi.
-- Desain modern dengan Poppins font.
+- Dashboard dengan ringkasan keuangan & grafik (Chart.js).
+- Halaman Transaksi (tambah & lihat transaksi).
+- Halaman Laporan (trial balance & laba rugi).
+- Dark mode toggle.
+- Data tersimpan di localStorage browser.
+
+## 🚀 Cara Publish di GitHub Pages
+1. Fork atau upload folder ini ke repo GitHub kamu.
+2. Masuk ke `Settings > Pages`.
+3. Pilih branch `main` dan folder `/ (root)`.
+4. Simpan → akses di `https://username.github.io/repo-name/`.
+

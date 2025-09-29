@@ -1,55 +1,37 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan | Akuntansi Sederhana</title>
+  <title>Laporan - Akuntansi Modern</title>
   <link rel="stylesheet" href="style.css">
-  <script src="script.js"></script>
 </head>
 <body>
-  <header>
-    <h1>📘 Akuntansi Sederhana</h1>
-    <nav>
-      <a href="index.html">Dashboard</a>
-      <a href="transaksi.html">Transaksi</a>
-      <a href="laporan.html">Laporan</a>
-    </nav>
-  </header>
-
-  <div class="container">
-    <div class="card">
-      <h2>Trial Balance</h2>
-      <table>
-        <thead><tr><th>Akun</th><th>Saldo</th></tr></thead>
-        <tbody id="tbTable"></tbody>
-      </table>
-    </div>
-
-    <div class="card">
-      <h2>Laporan Laba Rugi</h2>
-      <p><strong>Pendapatan:</strong> <span id="lapPendapatan">Rp 0</span></p>
-      <p><strong>Beban:</strong> <span id="lapBeban">Rp 0</span></p>
-      <p><strong>Laba Bersih:</strong> <span id="lapLaba">Rp 0</span></p>
-    </div>
+  <nav class="navbar">
+    <h1>📘 Akuntansi Modern</h1>
+    <button id="darkModeToggle">🌙</button>
+  </nav>
+  <div class="sidebar">
+    <a href="index.html">Dashboard</a>
+    <a href="transaksi.html">Transaksi</a>
+    <a href="laporan.html" class="active">Laporan</a>
   </div>
-
-  <footer>© 2025 Akuntansi Sederhana</footer>
-
-  <script>
-    const bal = computeBalances();
-    const tbody=document.getElementById("tbTable");
-    state.accounts.forEach(a=>{
-      const tr=document.createElement("tr");
-      tr.innerHTML=`<td>${a.name}</td><td>${formatIDR(bal[a.id]||0)}</td>`;
-      tbody.appendChild(tr);
-    });
-
-    const sum=getSummary();
-    document.getElementById("lapPendapatan").textContent=formatIDR(sum.pendapatan);
-    document.getElementById("lapBeban").textContent=formatIDR(sum.beban);
-    document.getElementById("lapLaba").textContent=formatIDR(sum.laba);
-  </script>
+  <main class="content">
+    <h2>Laporan Keuangan</h2>
+    <div class="cards">
+      <div class="card" id="laporanKas">Kas: Rp0</div>
+      <div class="card" id="laporanPendapatan">Pendapatan: Rp0</div>
+      <div class="card" id="laporanBeban">Beban: Rp0</div>
+      <div class="card" id="laporanLabaBersih">Laba Bersih: Rp0</div>
+    </div>
+    <h2>Trial Balance</h2>
+    <table id="tabelLaporan">
+      <thead>
+        <tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+  <script src="script.js"></script>
 </body>
 </html>

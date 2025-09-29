@@ -1,63 +1,99 @@
+let transaksi = JSON.parse(localStorage.getItem('transaksi')) || [];
 
-const DB_KEY = "akuntansi_multi_v1";
-const defaultAccounts = [
-  {id:'cash', name:'Kas', type:'asset'},
-  {id:'accRec', name:'Piutang', type:'asset'},
-  {id:'inv', name:'Persediaan', type:'asset'},
-  {id:'rev', name:'Pendapatan', type:'revenue'},
-  {id:'exp', name:'Beban', type:'expense'},
-  {id:'equity', name:'Modal', type:'equity'}
-];
+// Dark mode toggle
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = document.getElementById('darkModeToggle');
+  if (toggle) {
+    if (localStorage.getItem('dark') === 'true') document.body.classList.add('dark');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('dark', document.body.classList.contains('dark'));
+    });
+  }
 
-let state = {accounts: defaultAccounts, tx: []};
+  renderTransaksi();
+  renderDashboard();
+  renderLaporan();
+});
 
-function load() {
-  const data = localStorage.getItem(DB_KEY);
-  if(data) state = JSON.parse(data);
-}
-
-function save() {
-  localStorage.setItem(DB_KEY, JSON.stringify(state));
-}
-
-function formatIDR(v) {
-  return 'Rp ' + Number(v).toLocaleString('id-ID', {maximumFractionDigits:2});
-}
-
-function addTransaction(date, desc, debit, credit, amount) {
-  state.tx.push({date, desc, debit, credit, amount:Number(amount)});
-  save();
-}
-
-// compute balances
-function computeBalances() {
-  const balances = {};
-  state.accounts.forEach(a => balances[a.id] = 0);
-  state.tx.forEach(t => {
-    const debitAcc = state.accounts.find(a => a.id === t.debit);
-    const creditAcc = state.accounts.find(a => a.id === t.credit);
-
-    if(["asset","expense"].includes(debitAcc.type)) balances[t.debit]+=Number(t.amount);
-    else balances[t.debit]-=Number(t.amount);
-
-    if(["asset","expense"].includes(creditAcc.type)) balances[t.credit]-=Number(t.amount);
-    else balances[t.credit]+=Number(t.amount);
+// Tambah transaksi
+const form = document.getElementById('formTransaksi');
+if (form) {
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const keterangan = document.getElementById('keterangan').value;
+    const jumlah = parseFloat(document.getElementById('jumlah').value);
+    const jenis = document.getElementById('jenis').value;
+    transaksi.push({ tanggal: new Date().toLocaleDateString(), keterangan, jumlah, jenis });
+    localStorage.setItem('transaksi', JSON.stringify(transaksi));
+    form.reset();
+    renderTransaksi();
+    alert('✅ Transaksi berhasil ditambahkan');
   });
-  return balances;
 }
 
-function getSummary() {
-  const pendapatan = state.tx.reduce((s,t)=>{
-    const c = state.accounts.find(x=>x.id===t.credit);
-    return s + ((c && c.type==='revenue') ? Number(t.amount) : 0);
-  },0);
-
-  const beban = state.tx.reduce((s,t)=>{
-    const d = state.accounts.find(x=>x.id===t.debit);
-    return s + ((d && d.type==='expense') ? Number(t.amount) : 0);
-  },0);
-
-  return {pendapatan, beban, laba: pendapatan - beban};
+// Render transaksi
+function renderTransaksi() {
+  const tbody = document.querySelector('#tabelTransaksi tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  transaksi.forEach(t => {
+    tbody.innerHTML += `<tr>
+      <td>${t.tanggal}</td>
+      <td>${t.keterangan}</td>
+      <td>${t.jenis}</td>
+      <td>Rp${t.jumlah.toLocaleString()}</td>
+    </tr>`;
+  });
 }
 
-load();
+// Dashboard
+function renderDashboard() {
+  const kas = transaksi.reduce((acc, t) => t.jenis==='pendapatan'? acc+t.jumlah : acc-t.jumlah, 0);
+  const pendapatan = transaksi.filter(t=>t.jenis==='pendapatan').reduce((a,b)=>a+b.jumlah,0);
+  const beban = transaksi.filter(t=>t.jenis==='beban').reduce((a,b)=>a+b.jumlah,0);
+  const laba = pendapatan - beban;
+  if (document.getElementById('saldoKas')) {
+    document.getElementById('saldoKas').innerText = `Kas: Rp${kas.toLocaleString()}`;
+    document.getElementById('totalPendapatan').innerText = `Pendapatan: Rp${pendapatan.toLocaleString()}`;
+    document.getElementById('totalBeban').innerText = `Beban: Rp${beban.toLocaleString()}`;
+    document.getElementById('labaBersih').innerText = `Laba Bersih: Rp${laba.toLocaleString()}`;
+
+    // Charts
+    const barCtx = document.getElementById('barChart');
+    if (barCtx) new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Pendapatan', 'Beban'],
+        datasets: [{ label: 'Jumlah (Rp)', data: [pendapatan, beban], backgroundColor: ['#4f46e5','#9333ea'] }]
+      }
+    });
+    const pieCtx = document.getElementById('pieChart');
+    if (pieCtx) new Chart(pieCtx, {
+      type: 'pie',
+      data: {
+        labels: ['Kas', 'Beban'],
+        datasets: [{ data: [kas, beban], backgroundColor: ['#4f46e5','#9333ea'] }]
+      }
+    });
+  }
+}
+
+// Laporan
+function renderLaporan() {
+  const tbody = document.querySelector('#tabelLaporan tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  let pendapatan = 0, beban = 0;
+  transaksi.forEach(t => {
+    if (t.jenis==='pendapatan') pendapatan+=t.jumlah;
+    else beban+=t.jumlah;
+  });
+  tbody.innerHTML += `<tr><td>Pendapatan</td><td></td><td>Rp${pendapatan.toLocaleString()}</td></tr>`;
+  tbody.innerHTML += `<tr><td>Beban</td><td>Rp${beban.toLocaleString()}</td><td></td></tr>`;
+  const kas = pendapatan - beban;
+  document.getElementById('laporanKas').innerText = `Kas: Rp${kas.toLocaleString()}`;
+  document.getElementById('laporanPendapatan').innerText = `Pendapatan: Rp${pendapatan.toLocaleString()}`;
+  document.getElementById('laporanBeban').innerText = `Beban: Rp${beban.toLocaleString()}`;
+  document.getElementById('laporanLabaBersih').innerText = `Laba Bersih: Rp${kas.toLocaleString()}`;
+}
