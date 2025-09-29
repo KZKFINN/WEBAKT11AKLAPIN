@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaksi | Akuntansi Sederhana</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js"></script>
+</head>
+<body>
+  <header>
+    <h1>📘 Akuntansi Sederhana</h1>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="transaksi.html">Transaksi</a>
+      <a href="laporan.html">Laporan</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Tambah Transaksi</h2>
+      <form id="txForm">
+        <label>Tanggal</label>
+        <input type="date" id="date" required>
+        <label>Deskripsi</label>
+        <input type="text" id="desc" placeholder="Contoh: Penjualan Produk" required>
+        <label>Akun Debit</label>
+        <select id="debit"></select>
+        <label>Akun Kredit</label>
+        <select id="credit"></select>
+        <label>Jumlah (Rp)</label>
+        <input type="number" id="amount" required>
+        <button type="submit">💾 Simpan</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Daftar Transaksi</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th><th>Deskripsi</th><th>Debit</th><th>Kredit</th><th>Jumlah</th>
+          </tr>
+        </thead>
+        <tbody id="txTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>© 2025 Akuntansi Sederhana</footer>
+
+  <script>
+    const debitSel = document.getElementById("debit");
+    const creditSel = document.getElementById("credit");
+    state.accounts.forEach(a=>{
+      const o1 = document.createElement("option"); o1.value=a.id;o1.textContent=a.name;debitSel.appendChild(o1);
+      const o2 = document.createElement("option"); o2.value=a.id;o2.textContent=a.name;creditSel.appendChild(o2);
+    });
+
+    function renderTransactions(){
+      const tbody=document.getElementById("txTable");
+      tbody.innerHTML="";
+      state.tx.forEach(t=>{
+        const tr=document.createElement("tr");
+        tr.innerHTML=`<td>${t.date}</td><td>${t.desc}</td><td>${t.debit}</td><td>${t.credit}</td><td>${formatIDR(t.amount)}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    renderTransactions();
+
+    document.getElementById("txForm").addEventListener("submit", e=>{
+      e.preventDefault();
+      const d=document.getElementById("date").value;
+      const desc=document.getElementById("desc").value;
+      const debit=document.getElementById("debit").value;
+      const credit=document.getElementById("credit").value;
+      const amt=document.getElementById("amount").value;
+      addTransaction(d,desc,debit,credit,amt);
+      renderTransactions();
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
